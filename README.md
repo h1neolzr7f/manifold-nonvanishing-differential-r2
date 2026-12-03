@@ -42,7 +42,7 @@ We formally prove `OMA.S_mo_423475.main` (`OMA.solution`): for every integer $n 
 python3 scripts/01_verify_artifact.py lean/mo-423475.lean lean/OMAStatements/S_mo_423475.lean reports/verification_report.json
 
 
-# 3. Recompile paper/main.pdf from LaTeX source (requires tectonic)
+# 2. Recompile paper/main.pdf from LaTeX source (requires tectonic)
 python3 scripts/04_build_paper.py paper/main.tex
 ```
 
