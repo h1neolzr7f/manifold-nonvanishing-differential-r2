@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.72in,bottom=0.72in,left=0.84in,right=0.84in]{geometry}
+\linespread{0.95}
+\emergencystretch=1.5em
+\usepackage{fontspec}
+\newfontfamily\cjkfont{Noto Serif CJK SC}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,patterns}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!70!black]{hyperref}
+\urlstyle{tt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tsupp}{\operatorname{tsupport}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\code}[1]{{\normalfont\texttt{\small\nolinkurl{#1}}}}
+\newcommand{\tcode}[1]{{\normalfont\texttt{\scriptsize\nolinkurl{#1}}}}
+\newcommand{\orcidicon}[1]{\href{https://orcid.org/#1}{\,\tikz[baseline=-0.55ex]\node[circle,fill={rgb,255:red,166;green,206;blue,57},inner sep=0.7pt,text=white,font=\sffamily\bfseries\tiny]{iD};}}
+
+\title{\textbf{Every Positive-Dimensional Smooth Manifold Admits\\ a Map to $\mathbb{R}^2$ with Nowhere-Vanishing Differential:\\ A Sard-Free Pigeonhole Proof in Lean~4}}
+
+\author{
+  \textbf{litangking}\orcidicon{0009-0004-8721-354X}\thanks{Corresponding author: \href{mailto:dinglitangking@gmail.com}{\code{dinglitangking@gmail.com}} (GitHub: \href{https://github.com/h1neolzr7f}{\code{h1neolzr7f}}).},
+  \textbf{yv bian}\orcidicon{0009-0002-6149-1264},
+  \textbf{hanhai bei}\orcidicon{0009-0002-3372-995X},
+  \textbf{freeman}\orcidicon{0009-0004-0913-7297},\\[3pt]
+  \textbf{12gg}\orcidicon{0009-0001-2046-7703},
+  \textbf{YAN SANG}\orcidicon{0009-0001-8935-8572},
+  \textbf{JKLORI}\orcidicon{0009-0003-8860-3972},
+  and \textbf{zorda}\orcidicon{0009-0003-7762-847X}
+  \\[6pt]
+  \small Litang Academic Club ({\cjkfont 理塘学术俱乐部})\\[2pt]
+  \small \href{https://github.com/h1neolzr7f/manifold-nonvanishing-differential-r2}{\code{github.com/h1neolzr7f/manifold-nonvanishing-differential-r2}}
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $M$ be an arbitrary smooth ($C^\infty$) Hausdorff, second-countable manifold without boundary of dimension $n \ge 1$ (compact or non-compact, connected or disconnected, or even empty). MathOverflow Question~423475 (posed by \code{pureorapplied} as a modified converse to Sard's theorem and formalized in Lean~4 by Sudharsan Rajendiran as \code{OMA.S_mo_423475.main}) asks whether there always exists a smooth map $f : M \to \R^2$ whose differential $df_x : T_x M \to \R^2$ is nonzero at every point $x \in M$. We present a completely self-contained, formally verified proof (\code{OMA.solution}) in Lean~4 + Mathlib. Remarkably, our proof avoids Sard's theorem, Lebesgue measure, Hausdorff dimension, Morse theory, triangulations, and Thom's jet transversality theorem entirely. Instead, the local obstruction is resolved by a finitary quantitative pigeonhole lemma (\code{exists_small_avoid_lipschitz_closedBall}): for any $L$-Lipschitz map $g : \overline{B}(c,r) \subset \R^n \to \cL(\R^n, \R^2)$ and any $\varepsilon > 0$, partitioning $[-R,R]^n + c$ into $K^n = (CM)^n$ subcubes while sampling $M^{2n}$ matrices in an $\varepsilon$-ball yields $K^n < M^{2n}$ whenever $C < M$ and $n \ge 1$, guaranteeing a perturbation $A$ with $\|A\|_\op < \varepsilon$ such that $g(y) + A \neq 0$ throughout $\overline{B}(c,r)$. Embedding this local avoidance step inside a single-chart bump perturbation (\code{step_perturb}) and iterating via \code{Nat.rec} along a shrunk, locally finite countable smooth bump covering (\code{SmoothBumpCovering.exists_isSubordinate}), we obtain $f_{\mathrm{final}} = \sum^{\mathrm{f}}_k h_k \in C^\infty(M, \R^2)$ with $df_{\mathrm{final},x} \neq 0$ everywhere. The complete $740$-line ($38{,}846$-byte) Lean~\code{v4.33.1} + Mathlib formalization ($7$ theorems/lemmas, $2$ definitions/structures, $0$ instances; zero \code{sorry}, zero \code{axiom}, zero \code{native_decide}) is independently cross-checked in pure standard-library Python across $7$ exact rational/integer pigeonhole configurations ($n \in \{1,\dots,5\}$) and $16$ explicit smooth-bump charts glued across $4$ concrete manifolds ($S^1$, $S^2$, $T^2$, and an $8$-chart locally finite slab in $\R^3$, totaling $10{,}213$ evaluated points) in $3.85\text{ s}$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Smooth manifolds; Nowhere-vanishing differential; Sard's theorem; Pigeonhole principle; Smooth bump coverings; Locally finite perturbations; Lean~4; Formal verification.\\
+\noindent\textbf{MSC 2020:} 57R45 (Primary); 57R35, 58C25, 68V15 (Secondary).
+
+\section{Introduction}
+\label{sec:intro}
+
+Sard's theorem~\cite{sard1942measure,hirsch1976differential,lee2013smooth} asserts that for any smooth map $f : M \to N$ between smooth manifolds, the set of critical values has measure zero in $N$. Studying converse questions to Sard's theorem in May 2022, MathOverflow user \code{pureorapplied} posed Question~423475~\cite{mo423475}: given an arbitrary smooth manifold $M$ of dimension $n \ge 1$, does there always exist a smooth map $f : M \to \R^2$ whose differential $df_x : T_x M \to \R^2$ is nonzero at every point $x \in M$? In the accompanying discussion, Igor Belegradek pointed out that for \emph{open} (non-compact connected) manifolds, Theorem~4.8 of Hirsch~\cite{hirsch1961imbedding} already produces a $C^1$ submersion $M \to \R$ without critical points, which can be composed with $\R \hookrightarrow \R^2$. The proposer explicitly asked whether the full statement—including compact manifolds—could be proved using only elementary tools of differential topology, without smooth triangulations or heavy singularity machinery. No answer was posted on MathOverflow (nor on the reposted Mathematics Stack Exchange thread noted by Moishe Kohan). The problem was subsequently formalized in Lean~4 by Sudharsan Rajendiran as \code{OMA.S_mo_423475.main} in \code{lefttosolve2/open-math-agents}.
+
+In this paper, we present a complete, fully elementary, and machine-checked proof of \code{OMA.S_mo_423475.main} inside the Lean~4 kernel~\cite{moura2021lean4,mathlib2020lean}.
+
+\begin{theorem}[Main Theorem, \code{OMA.solution}]
+\label{thm:main}
+For every integer $n \ge 1$ and every $n$-dimensional smooth ($C^\infty$), Hausdorff, second-countable manifold $M$ without boundary (modelled on $\R^n$ with standard cornerless model $\cR n$), there exists a smooth map $f : M \to \R^2$ such that
+\[
+  df_x \neq 0 \qquad \text{for all } x \in M.
+\]
+\end{theorem}
+
+\paragraph{Why a Sard-Free Pigeonhole Proof?}
+From the standpoint of classical singularity theory~\cite{golubitsky1973stable,hirsch1976differential}, Theorem~\ref{thm:main} is an immediate corollary of Thom's jet transversality theorem: inside the $1$-jet bundle $J^1(M, \R^2)$, the zero-differential locus $\Sigma = \{j^1_x f \mid df_x = 0\}$ is a smooth submanifold of codimension $2n$. Because $\dim M = n < 2n$ for every $n \ge 1$, a generic smooth map $f \in C^\infty(M, \R^2)$ has $1$-jet extension $j^1 f : M \to J^1(M, \R^2)$ transverse to $\Sigma$, and therefore disjoint from $\Sigma$.
+
+However, formalizing Thom's jet transversality theorem—or even Sard's theorem on manifolds together with Baire category in the Whitney $C^\infty$ topology—requires substantial measure-theoretic and jet-bundle machinery not currently assembled in Mathlib. A central contribution of our formalization \code{mo-423475.lean} is an \emph{entirely elementary, measure-free, and Sard-free proof} that directly fulfills the MathOverflow proposer's wish for basic tools:
+\begin{enumerate}
+  \item \textbf{Finitary quantitative pigeonhole avoidance (\code{exists_small_avoid_lipschitz_closedBall}):} Rather than invoking measure zero of Lipschitz images or Sard's theorem, we cover the closed ball $\overline{B}(c,r) \subset \R^n$ by $K^n = (CM)^n$ axis-aligned subcubes and compare against a finite grid of $M^{2n}$ matrices in an $\varepsilon$-ball of $\cL(\R^n, \R^2)$. Choosing $M = C + 1$ makes the Lipschitz oscillation on each subcube strictly smaller than the grid spacing $\delta / M$, so hitting every target matrix would force an injection from a set of size $M^{2n}$ into a set of size $K^n = C^n M^n < M^{2n}$---contradicting \code{Fintype.card_le_of_injective}.
+  \item \textbf{Compact-support chart perturbation (\code{step_perturb}):} On any smooth bump chart $(b, \varphi)$ whose plateau interior $\intr\{b = 1\}$ contains a compact set $K$, we add $h(x) = b(x) \cdot A(\varphi(x))$ with $\|A\|_\op < \varepsilon = m/(B+1)$, preserving $df \neq 0$ on a previously cleared compact set $P$ while eliminating all critical points on $K$.
+  \item \textbf{Locally finite global assembly (\code{OMA.solution}):} Using Mathlib's \code{SmoothBumpCovering.exists_isSubordinate} together with metrizability, normality, and topological shrinking, we inductively clear a countable compact cover $\{K_i\}_{i \in \iota}$ via \code{Nat.rec} and take the locally finite sum $f_{\mathrm{final}}(x) = \sum^{\mathrm{f}}_k h_k(x)$ (\code{finsum}), which stabilizes to a finite partial sum on a neighborhood of every point.
+\end{enumerate}
+
+\begin{remark}[Codomain Sharpness, Non-Parallelizable Manifolds, and Scope]
+\label{rem:sharpness}
+Three geometric observations pinpoint the exact boundaries of Theorem~\ref{thm:main}:
+\begin{enumerate}
+  \item \textbf{Optimality of codomain dimension $2$:} Replacing $\R^2$ by $\R^1$ fails for \emph{every} nonempty compact manifold $M$: any continuous $f : M \to \R$ attains a global maximum and minimum, at which $df_x = 0$ by Fermat's theorem. In our pigeonhole proof, this topological obstruction surfaces directly as an arithmetic barrier: for target dimension $d = 1$, the matrix grid has cardinality $M^n$, while the domain partition has $K^n = (CM)^n > M^n$ cells, so the pigeonhole inequality fails. For non-compact connected (open) manifolds, Hirsch's theorem~\cite{hirsch1961imbedding} shows that maps to $\R^1$ with $df_x \neq 0$ do exist.
+  \item \textbf{Rank $\ge 1$ vs.\ immersions and the Hairy Ball Theorem:} Theorem~\ref{thm:main} asserts only $\operatorname{rank}(df_x) \ge 1$ everywhere (i.e.\ $df_x \neq 0$), \emph{not} that $f$ is an immersion ($\operatorname{rank} = n$) or submersion ($\operatorname{rank} = 2$). For instance, on $S^2$ ($n = 2$), no smooth map $S^2 \to \R^2$ can have rank~$2$ everywhere (its image would be simultaneously open and compact in $\R^2$), and $S^2$ admits no nowhere-vanishing vector field. Yet $df_x \neq 0$ is achieved effortlessly—for example by orthogonal projection $(x,y,z) \mapsto (x,y)$, which has rank~$2$ off the equator and rank~$1$ along the equator, or abstractly by our 2-chart stereographic bump-perturbation construction (Section~\ref{sec:verify}).
+  \item \textbf{Empty and disconnected manifolds:} The formal target \code{OMA.S_mo_423475.main} does not assume $M$ is nonempty, connected, or compact. Empty manifolds ($M = \emptyset$) satisfy the conclusion vacuously via \code{isEmptyElim} (handled explicitly on lines~739--740 of \code{mo-423475.lean}), and disconnected or non-compact manifolds are handled uniformly by the locally finite countable bump covering.
+\end{enumerate}
+\end{remark}
+
+\section{Formal Problem Statement and Manifold Infrastructure}
+\label{sec:statement}
+
+\subsection{The Lean~4 Target \texorpdfstring{\code{OMA.S_mo_423475.main}}{OMA.S\_mo\_423475.main}}
+
+In \code{OMAStatements/S_mo_423475.lean} ($30$ lines, $1{,}218$ bytes, SHA-256 \code{a12efe55...8ab63}, formalized by Sudharsan Rajendiran), an $n$-dimensional smooth manifold without boundary is represented using Mathlib's standard model-with-corners framework:
+\begin{align*}
+  &\forall (n : \N),\; 1 \le n \to \forall (M : \mathrm{Type})\,[\mathrm{TopologicalSpace}\;M]\,[\mathrm{T2Space}\;M]\,[\mathrm{SecondCountableTopology}\;M] \\
+  &\quad [\mathrm{ChartedSpace}\;(\mathrm{EuclideanSpace}\;\R\;(\mathrm{Fin}\;n))\;M]\,[\mathrm{IsManifold}\;(\cR\;n)\;\infty\;M], \\
+  &\quad \exists f : M \to \mathrm{EuclideanSpace}\;\R\;(\mathrm{Fin}\;2), \\
+  &\qquad \mathrm{ContMDiff}\;(\cR\;n)\;(\cR\;2)\;\infty\;f \;\land\; \forall x : M,\; \mathrm{mfderiv}\;(\cR\;n)\;(\cR\;2)\;f\;x \neq 0.
+\end{align*}
+Here $\cR\;n$ denotes \code{modelWithCornersSelf} on \code{EuclideanSpace} $\R$ (\code{Fin} $n$), \code{ContMDiff} encodes $C^\infty$ smoothness in charts, and \code{mfderiv} denotes the manifold Fr\'echet differential $df_x : T_x M \to_L \R^2$. Our proof file \code{lean/mo-423475.lean} imports \code{OMAStatements.S_mo_423475} together with just three Mathlib modules: \code{Mathlib.Geometry.Manifold.PartitionOfUnity}, \code{Mathlib.Geometry.Manifold.Metrizable}, and \code{Mathlib.Analysis.Calculus.MeanValue}.
+
+\subsection{Chart-Level Reduction of Nonvanishing Differentials}
+
+To transfer local Euclidean perturbation bounds to manifold differentials, we establish an exact equivalence between nonvanishing of \code{mfderiv} at $x \in M$ and nonvanishing of the ordinary Euclidean Fr\'echet derivative \code{fderiv} of the coordinate representation $f \circ \varphi^{-1}$ at $\varphi(x)$.
+
+\begin{lemma}[Coordinate Equivalence, \code{mfderiv_ne_zero_iff_fderiv_comp_symm}]
+\label{lem:chart-equiv}
+Let $M$ be a $C^\infty$ manifold modelled on $\R^n$, $f \in C^\infty(M, \R^2)$, $c \in M$, and let $\varphi = \mathrm{extChartAt}\;(\cR\;n)\;c$. For every point $x$ in the chart domain $\varphi.\mathrm{source}$,
+\[
+  \mathrm{mfderiv}\;(\cR\;n)\;(\cR\;2)\;f\;x \neq 0
+  \;\iff\;
+  D_{\varphi(x)}(f \circ \varphi^{-1}) \neq 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Because $\varphi$ and $\varphi^{-1}$ are smooth on the open sets $\varphi.\mathrm{source}$ and $\varphi.\mathrm{target}$ respectively, and $\varphi^{-1}(\varphi(x)) = x$, the manifold chain rule (\code{mfderiv_comp}) and identification of \code{mfderiv} with \code{fderiv} on Euclidean spaces (\code{mfderiv_eq_fderiv}) yield two factorizations:
+\begin{align*}
+  D_{\varphi(x)}(f \circ \varphi^{-1}) &= \bigl(df_x\bigr) \circ \bigl(d(\varphi^{-1})_{\varphi(x)}\bigr), \\
+  df_x &= D_{\varphi(x)}(f \circ \varphi^{-1}) \circ (d\varphi_x),
+\end{align*}
+where the second identity uses the local equality $(f \circ \varphi^{-1}) \circ \varphi = f$ on the open neighborhood $\varphi.\mathrm{source}$ of $x$ (\code{Filter.EventuallyEq.mfderiv_eq}). If either continuous linear map vanishes, composition with zero (\code{ContinuousLinearMap.zero_comp}) forces the other to vanish as well.
+\end{proof}
+
+\section{The Sard-Free Quantitative Pigeonhole Avoidance Lemma}
+\label{sec:pigeonhole}
+
+The analytic engine of our proof is a completely finitary avoidance principle in Euclidean space. We first record three elementary finite-dimensional estimates connecting coordinate bounds to operator norms.
+
+\subsection{Coordinate-to-Operator Norm Bounds}
+
+For $m \in \N$ and $u \in \R^m = \mathrm{EuclideanSpace}\;\R\;(\mathrm{Fin}\;m)$, if $|u_i| \le B$ for all $i \in \mathrm{Fin}\;m$ ($B \ge 0$), then
+\[
+  \|u\|_2^2 = \sum_{i=0}^{m-1} |u_i|^2 \le m B^2 \le m^2 B^2,
+  \qquad\text{hence}\qquad
+  \|u\|_2 \le m B
+\]
+(\code{euclidean_norm_le_card_mul_of_forall_abs_le}, lines~11--28). Given any entry array $v : \mathrm{Fin}\;2 \times \mathrm{Fin}\;n \to \R$, we construct the continuous linear operator $A_v = \code{matToCLM}\;v \in \cL(\R^n, \R^2)$ (lines~30--40) by
+\[
+  (A_v w)_i := \sum_{j=0}^{n-1} v(i, j)\, w_j \qquad (i \in \mathrm{Fin}\;2,\; w \in \R^n).
+\]
+Evaluating on the $j$-th standard basis vector $e_j = \code{EuclideanSpace.single}\;j\;1$ recovers $(A_v e_j)_i = v(i, j)$ (\code{matToCLM_apply_single}, lines~42--50). Moreover, if $|v(i, j)| \le \delta$ for all $(i, j)$ with $\delta \ge 0$, then for every $w \in \R^n$ and $i \in \mathrm{Fin}\;2$,
+\[
+  |(A_v w)_i| \le \sum_{j=0}^{n-1} |v(i,j)|\,|w_j| \le n \delta \|w\|_2,
+\]
+and applying the $m = 2$ coordinate norm bound gives the explicit operator-norm estimate
+\begin{equation}
+  \label{eq:opnorm-bound}
+  \|A_v\|_\op \le 2 n \delta
+\end{equation}
+(\code{matToCLM_norm_le}, lines~52--70).
+
+\subsection{Finitary Avoidance of Lipschitz Images in \texorpdfstring{$\cL(\R^n, \R^2)$}{L(Rn, R2)}}
+
+\begin{theorem}[Quantitative Pigeonhole Avoidance, \code{exists_small_avoid_lipschitz_closedBall}]
+\label{thm:pigeonhole}
+Let $n \ge 1$, $c \in \R^n$, $r \ge 0$, and let $g : \R^n \to \cL(\R^n, \R^2)$ be $L$-Lipschitz on the closed Euclidean ball $\overline{B}(c, r)$ for some $L \in \R_{\ge 0}$. Then for every $\varepsilon > 0$, there exists $A \in \cL(\R^n, \R^2)$ such that
+\[
+  \|A\|_\op < \varepsilon
+  \qquad\text{and}\qquad
+  \forall y \in \overline{B}(c, r),\quad g(y) + A \neq 0.
+\]
+\end{theorem}
+
+\begin{proof}
+Define six explicit positive parameters matching lines~79--96 of \code{mo-423475.lean}:
+\begin{align}
+  R &:= r + 1 > 0, &
+  \delta &:= \frac{\varepsilon}{2n + 1} > 0, &
+  L' &:= L n + 1 > 0, \label{eq:params-real}\\
+  C &:= \left\lceil \frac{2 L' R}{\delta} \right\rceil + 1 \in \N_{>0}, &
+  M &:= C + 1 > C, &
+  K &:= C M \in \N_{>0}. \label{eq:params-nat}
+\end{align}
+By construction, $2 L' R / \delta < C$ and $2 n \delta = \frac{2n}{2n+1}\varepsilon < \varepsilon$.
+
+\paragraph{Step 1: Target matrix grid of size $M^{2n}$.}
+For each multi-index $q : \mathrm{Fin}\;2 \times \mathrm{Fin}\;n \to \mathrm{Fin}\;M$, define the matrix entry array
+\[
+  \mathrm{grid}(q)(p) := -\frac{\delta}{2} + \frac{\delta}{M}\, q(p)
+  \qquad (p \in \mathrm{Fin}\;2 \times \mathrm{Fin}\;n).
+\]
+Since $0 \le q(p) < M$, we have $|\mathrm{grid}(q)(p)| \le \delta$ for all $p$, and therefore by~\eqref{eq:opnorm-bound},
+\[
+  \|A_{-\mathrm{grid}(q)}\|_\op \le 2 n \delta < \varepsilon.
+\]
+Furthermore, if $q_1 \neq q_2$, they differ at some index $p = (i, j)$ by at least $1$, giving the entrywise separation
+\begin{equation}
+  \label{eq:grid-sep}
+  |\mathrm{grid}(q_1)(p) - \mathrm{grid}(q_2)(p)|
+  = \frac{\delta}{M}\,|q_1(p) - q_2(p)|
+  \ge \frac{\delta}{M}.
+\end{equation}
+
+\paragraph{Step 2: Contradiction hypothesis and domain cell assignment.}
+Suppose for contradiction that for every $A$ with $\|A\|_\op < \varepsilon$, there exists $y \in \overline{B}(c, r)$ with $g(y) + A = 0$. Applying this to $A = A_{-\mathrm{grid}(q)}$ and invoking choice (\code{choose}) yields a map $Y : (\mathrm{Fin}\;2 \times \mathrm{Fin}\;n \to \mathrm{Fin}\;M) \to \overline{B}(c, r)$ such that $g(Y(q)) + A_{-\mathrm{grid}(q)} = 0$, hence by \code{matToCLM_apply_single},
+\begin{equation}
+  \label{eq:entry-match}
+  \bigl(g(Y(q))\,e_j\bigr)_i = \mathrm{grid}(q)(i, j) \qquad \forall q,\; \forall (i, j).
+\end{equation}
+Because every $y \in \overline{B}(c, r)$ satisfies $|y_j - c_j| \le \|y - c\|_2 \le r < R$, the normalized coordinate $t_j(y) := \frac{(y_j - c_j) + R}{2R}\,K$ lies in $[0, K]$. Define the $K^n$-cell discretization $\mathrm{cell} : \R^n \to (\mathrm{Fin}\;n \to \mathrm{Fin}\;K)$ by
+\[
+  \mathrm{cell}(y)_j := \min\bigl(K - 1,\; \lfloor t_j(y) \rfloor\bigr).
+\]
+Every $y \in \overline{B}(c, r)$ satisfies $\mathrm{cell}(y)_j \le t_j(y) \le \mathrm{cell}(y)_j + 1$ for all $j \in \mathrm{Fin}\;n$.
+
+\paragraph{Step 3: Injectivity of $q \mapsto \mathrm{cell}(Y(q))$.}
+Suppose $\mathrm{cell}(Y(q_1)) = \mathrm{cell}(Y(q_2))$ yet $q_1 \neq q_2$. Then for every $j \in \mathrm{Fin}\;n$, $|t_j(Y(q_1)) - t_j(Y(q_2))| \le 1$, which simplifies to $|(Y(q_1) - Y(q_2))_j| \le 2R / K$. By our coordinate-to-Euclidean norm bound,
+\[
+  \dist\bigl(Y(q_1), Y(q_2)\bigr) \le n \cdot \frac{2R}{K}.
+\]
+Choosing $p = (i, j)$ with $q_1(p) \neq q_2(p)$ and combining~\eqref{eq:entry-match}, $\|e_j\|_2 = 1$, and $L$-Lipschitzness of $g$ on $\overline{B}(c, r)$, we obtain
+\begin{align*}
+  |\mathrm{grid}(q_1)(p) - \mathrm{grid}(q_2)(p)|
+  &= \bigl|\bigl((g(Y(q_1)) - g(Y(q_2)))\,e_j\bigr)_i\bigr| \\
+  &\le \|g(Y(q_1)) - g(Y(q_2))\|_\op
+  \le L \cdot n \cdot \frac{2R}{K}
+  \le L' \cdot \frac{2R}{CM}.
+\end{align*}
+On the other hand, $2 L' R < C \delta$ implies
+\[
+  L' \cdot \frac{2R}{CM} = \frac{2 L' R}{CM} < \frac{C \delta}{CM} = \frac{\delta}{M},
+\]
+contradicting~\eqref{eq:grid-sep}. Thus $q \mapsto \mathrm{cell}(Y(q))$ is injective.
+
+\paragraph{Step 4: Cardinality contradiction.}
+By \code{Fintype.card_le_of_injective}, injectivity implies $M^{2n} \le K^n$. Yet since $C < M$ and $n \ge 1$,
+\[
+  K^n = (C M)^n = C^n M^n < M^n M^n = M^{2n},
+\]
+a contradiction. Therefore at least one grid matrix $A = A_{-\mathrm{grid}(q)}$ satisfies $\|A\|_\op < \varepsilon$ and $g(y) + A \neq 0$ for all $y \in \overline{B}(c, r)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\small,
+  box/.style={draw=black!65, rounded corners=2pt, thick}
+]
+  % Left panel: Domain ball inside [-R,R]^n partitioned into K^n cells
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\bfseries\small] at (1.8, 3.92) {Domain $\overline{B}(c,r) \subset [-R,R]^n + c$};
+    \draw[fill=blue!4, draw=blue!55!black, thick] (0,0) rectangle (3.6,3.6);
+    \foreach \x in {0.6,1.2,1.8,2.4,3.0} {
+      \draw[blue!30, thin] (\x,0) -- (\x,3.6);
+      \draw[blue!30, thin] (0,\x) -- (3.6,\x);
+    }
+    \fill[blue!22] (1.8,1.8) rectangle (2.4,2.4);
+    \draw[blue!75!black, thick] (1.8,1.8) rectangle (2.4,2.4);
+    \draw[red!70!black, very thick, dashed] (1.8,1.8) circle (1.35);
+    \fill[red!70!black] (1.8,1.8) circle (1.8pt) node[below left, font=\scriptsize] {$c$};
+    \draw[red!70!black, ->] (1.8,1.8) -- (2.95,2.5) node[midway, below right, font=\scriptsize] {$r$};
+    \fill[blue!80!black] (1.96,2.02) circle (1.8pt);
+    \fill[blue!80!black] (2.26,2.24) circle (1.8pt);
+    \node[font=\scriptsize, text=blue!70!black] at (1.8,-0.38) {$K^n = (CM)^n$ cells; $\operatorname{diam} \le 2nR/K$};
+  \end{scope}
+
+  % Middle arrow with generous horizontal clearance
+  \draw[->, very thick, teal!65!black] (3.95, 1.95) -- (7.05, 1.95)
+    node[midway, above=2pt, font=\small\bfseries] {$g = D(f \circ \varphi^{-1})$}
+    node[midway, below=3pt, font=\scriptsize, align=center] {$L$-Lipschitz on $\overline{B}(c,r)$\\oscillation $< \delta/M$};
+
+  % Right panel: Target space L(R^n, R^2) with M^{2n} grid points
+  \begin{scope}[shift={(7.4,0)}]
+    \node[font=\bfseries\small] at (2.0, 3.92) {Target Grid in $\mathcal{L}(\mathbb{R}^n, \mathbb{R}^2) \cong \mathbb{R}^{2n}$};
+    \draw[fill=teal!4, draw=teal!60!black, thick] (0,0) rectangle (4.0,3.6);
+    \draw[teal!60!black, dashed, thick] (2.0,1.85) ellipse (1.82 and 1.56);
+    \foreach \ix in {0,...,6} {
+      \foreach \iy in {0,...,5} {
+        \fill[gray!55] ({0.50 + 0.50*\ix}, {0.58 + 0.50*\iy}) circle (1.4pt);
+      }
+    }
+    % Lipschitz image curve cleanly in lower/right region
+    \draw[red!75!black, line width=1.6pt]
+      plot[smooth, tension=0.75] coordinates {(0.45,0.92) (1.25,1.52) (2.15,1.25) (2.95,1.95) (3.55,2.45)};
+    \node[red!75!black, font=\scriptsize\bfseries, anchor=west] at (2.15, 0.92) {$g(\overline{B}(c,r))$};
+    % Highlighted missed grid point -A cleanly in upper-left quadrant
+    \fill[orange!90!black] (1.50, 2.58) circle (3.2pt);
+    \draw[orange!85!black, thick] (1.50, 2.58) circle (5.8pt);
+    \node[orange!80!black, font=\scriptsize\bfseries, fill=teal!4, inner sep=1.5pt, anchor=west] at (1.76, 2.74) {missed $-A$};
+    % Grid spacing bracket cleanly inside bottom margin
+    \draw[<->, black!75, thin] (0.50, 0.28) -- (1.00, 0.28);
+    \node[font=\tiny, black!80] at (0.75, 0.13) {$\delta/M$};
+    \node[font=\scriptsize, text=teal!70!black] at (2.0,-0.38) {$M^{2n}$ grid points; $\|A\|_\op \le 2n\delta < \varepsilon$};
+  \end{scope}
+
+  % Bottom summary banner
+  \node[draw=orange!70!black, fill=orange!6, rounded corners=3pt, inner sep=5pt, font=\footnotesize] at (5.7, -1.10)
+    {\textbf{Pigeonhole Gap ($n \ge 1$, $M = C + 1$):} \quad $K^n = C^n M^n < M^{2n}$ \quad $\Longrightarrow$ \quad $\exists\,A,\; \|A\|_\op < \varepsilon,\; g(y) + A \neq 0$ on $\overline{B}(c,r)$};
+\end{tikzpicture}%
+}
+\caption{Geometric mechanism of the Sard-free quantitative pigeonhole lemma (\code{exists_small_avoid_lipschitz_closedBall}). Each of the $K^n = (CM)^n$ domain cells covering $\overline{B}(c, r)$ maps under the $L$-Lipschitz derivative $g = D(f \circ \varphi^{-1})$ to a subset of entrywise diameter strictly less than the target grid spacing $\delta / M$, hence can hit at most one of the $M^{2n}$ target matrices. Because $K^n < M^{2n}$ for all $n \ge 1$, some grid point $-A$ with $\|A\|_\op < \varepsilon$ is avoided throughout $\overline{B}(c, r)$.}
+\label{fig:pigeonhole}
+\end{figure}
+
+Figure~\ref{fig:pigeonhole} summarizes this mechanism visually. Notice how every single hypothesis of Theorem~\ref{thm:main} enters transparently: $n \ge 1$ ensures $C^n < M^n$, and codomain dimension $2$ supplies the exponent $2n > n$ in $M^{2n}$.
+
+\section{Single-Chart Smooth Bump Perturbation}
+\label{sec:step}
+
+We now lift Theorem~\ref{thm:pigeonhole} from a Euclidean ball to a single smooth chart on an arbitrary manifold $M$, ensuring that the perturbation neither introduces critical points on a previously cleared compact set $P$ nor leaks outside the support of a prescribed smooth bump function $b$.
+
+\begin{lemma}[Single-Chart Inductive Step, \code{step_perturb}]
+\label{lem:step-perturb}
+Let $n \ge 1$, let $M$ be a Hausdorff $C^\infty$ manifold modelled on $\R^n$, and let $f \in C^\infty(M, \R^2)$. Suppose:
+\begin{itemize}
+  \item $P \subset M$ is compact and $df_x \neq 0$ for all $x \in P$;
+  \item $b : \mathrm{SmoothBumpFunction}\;(\cR\;n)\;c$ is a smooth bump function centered at $c \in M$;
+  \item $K \subset M$ is compact and $K \subseteq \intr\{x \in M \mid b(x) = 1\}$.
+\end{itemize}
+Then there exists $h \in C^\infty(M, \R^2)$ such that $\supp(h) \subseteq \supp(b)$ and
+\[
+  d(f + h)_x \neq 0 \qquad \text{for all } x \in P \cup K.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\varphi = \mathrm{extChartAt}\;(\cR\;n)\;c$, and write $\tilde{b} = b.\mathrm{toContDiffBump} : \R^n \to \R$ for the chart-level smooth bump function satisfying $b(x) = \tilde{b}(\varphi(x))$ on $\varphi.\mathrm{source}$. By smoothness of $f$ and $\varphi^{-1}$, the coordinate map $f \circ \varphi^{-1}$ and its Fr\'echet derivative $g := D(f \circ \varphi^{-1})$ are $C^\infty$ on the open set $\varphi.\mathrm{target}$. The proof proceeds in five clean steps matching lines~341--568 of \code{mo-423475.lean}.
+
+\paragraph{Step 1: Stability margin $\varepsilon > 0$ preserving $P$.}
+Set $S := \tsupp(b) \cap P$. Since $\tsupp(b)$ is compact (\code{b.hasCompactSupport}) and $P$ is closed (as a compact subset of the Hausdorff space $M$), $S$ is compact and contained in $\varphi.\mathrm{source}$, so $S' := \varphi(S)$ is a compact subset of $\varphi.\mathrm{target}$.
+\begin{itemize}
+  \item If $S' = \emptyset$, set $\varepsilon := 1$.
+  \item If $S' \neq \emptyset$, continuity of $y \mapsto \|g(y)\|_\op$ on $S'$ yields a minimum $m := \min_{y \in S'} \|g(y)\|_\op$. By Lemma~\ref{lem:chart-equiv} and $df_x \neq 0$ on $P$, we have $m > 0$. Likewise, continuity of $y \mapsto \|D\tilde{b}(y)\|_\op \|y\|_2 + |\tilde{b}(y)|$ on $S'$ yields a maximum $B \ge 0$. Set
+  \begin{equation}
+    \label{eq:eps-margin}
+    \varepsilon := \frac{m}{B + 1} > 0.
+  \end{equation}
+\end{itemize}
+For any $y \in S'$ and any $A \in \cL(\R^n, \R^2)$ with $\|A\|_\op < \varepsilon$, the product rule (\code{HasFDerivAt.smul}) computes the derivative of $z \mapsto \tilde{b}(z) \cdot A(z)$ at $y$ as $\tilde{b}(y) A + (D\tilde{b}(y))(\cdot)\,A(y)$, whose operator norm satisfies
+\begin{align}
+  \bigl\|D_y(\tilde{b} \cdot A)\bigr\|_\op
+  &\le |\tilde{b}(y)|\,\|A\|_\op + \|D\tilde{b}(y)\|_\op\,\|A(y)\|_2 \nonumber\\
+  &\le \bigl(\|D\tilde{b}(y)\|_\op\,\|y\|_2 + |\tilde{b}(y)|\bigr)\,\|A\|_\op
+  \le B\,\|A\|_\op < m \le \|g(y)\|_\op. \label{eq:stability-est}
+\end{align}
+
+\paragraph{Step 2: Bounding ball for $\varphi(K)$.}
+Since $K \subseteq \intr\{b = 1\} \subseteq \supp(b)$, the compact image $\varphi(K)$ lies inside the open ball $B(\varphi(c), b.\mathrm{rOut})$. Maximizing $y \mapsto \dist(y, \varphi(c))$ over $\varphi(K)$ (or setting $r = 0$ if $\varphi(K) = \emptyset$) yields $0 \le r < b.\mathrm{rOut}$ such that $\varphi(K) \subseteq \overline{B}(\varphi(c), r) \subseteq B(\varphi(c), b.\mathrm{rOut}) \subseteq \varphi.\mathrm{target}$.
+
+\paragraph{Step 3: Mean-Value Lipschitz constant $L$.}
+Because $g = D(f \circ \varphi^{-1})$ is $C^\infty$ on the open set $\varphi.\mathrm{target}$, its derivative $Dg$ is continuous on the compact convex ball $\overline{B}(\varphi(c), r)$. Setting $L := \max_{y \in \overline{B}(\varphi(c), r)} \|Dg(y)\|_+$ and invoking the convex Mean Value Theorem (\code{Convex.lipschitzOnWith_of_nnnorm_fderiv_le}) certifies that $g$ is $L$-Lipschitz on $\overline{B}(\varphi(c), r)$.
+
+\paragraph{Step 4: Pigeonhole selection.}
+Applying Theorem~\ref{thm:pigeonhole} to $(c' = \varphi(c),\, r,\, g,\, L,\, \varepsilon)$ yields a linear map $A \in \cL(\R^n, \R^2)$ with $\|A\|_\op < \varepsilon$ and $g(y) + A \neq 0$ for all $y \in \overline{B}(\varphi(c), r)$.
+
+\paragraph{Step 5: Global smooth assembly and verification.}
+Define $h : M \to \R^2$ globally by
+\begin{equation}
+  \label{eq:h-def}
+  h(x) := b(x) \cdot A(\varphi(x)).
+\end{equation}
+On $\tsupp(b) \subseteq \varphi.\mathrm{source}$, $h$ is a product of smooth functions; outside $\tsupp(b)$, $b$ vanishes identically on a neighborhood, so $h = 0$ locally. Hence $h \in C^\infty(M, \R^2)$ and $\supp(h) \subseteq \supp(b)$. Finally, let $x \in P \cup K$:
+\begin{itemize}
+  \item \emph{Case $x \in P$ and $x \notin \tsupp(b)$:} Then $f + h = f$ on a neighborhood of $x$, so $d(f + h)_x = df_x \neq 0$.
+  \item \emph{Case $x \in P$ and $x \in \tsupp(b)$:} Then $x \in S$, $\varphi(x) \in S'$, and $(f + h) \circ \varphi^{-1} = f \circ \varphi^{-1} + \tilde{b} \cdot A$ on $\varphi.\mathrm{target}$. By~\eqref{eq:stability-est}, $\|D_{\varphi(x)}(\tilde{b} \cdot A)\|_\op < \|g(\varphi(x))\|_\op$, so $g(\varphi(x)) + D_{\varphi(x)}(\tilde{b} \cdot A) \neq 0$; Lemma~\ref{lem:chart-equiv} gives $d(f + h)_x \neq 0$.
+  \item \emph{Case $x \in K$:} Since $K \subseteq \intr\{b = 1\}$, we have $b \equiv 1$ on a neighborhood of $x$, hence $(f + h) \circ \varphi^{-1} = f \circ \varphi^{-1} + A$ on a neighborhood of $\varphi(x)$. Therefore $D_{\varphi(x)}((f + h) \circ \varphi^{-1}) = g(\varphi(x)) + A \neq 0$ (since $\varphi(x) \in \overline{B}(\varphi(c), r)$), and Lemma~\ref{lem:chart-equiv} concludes $d(f + h)_x \neq 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Global Assembly via Locally Finite Bump Coverings}
+\label{sec:global}
+
+To pass from compact subsets $P \cup K$ to an arbitrary (possibly non-compact or disconnected) smooth manifold $M$, we package the inductive invariant into the structure \code{IndState} (lines~570--575): given a sequence of compact sets $K_{\mathrm{seq}} : \N \to \mathcal{P}(M)$, an element of \code{IndState} at stage $k \in \N$ consists of a smooth map $f \in C^\infty(M, \R^2)$ satisfying $df_x \neq 0$ for all $j < k$ and all $x \in K_{\mathrm{seq}}(j)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} (\code{OMA.solution}, lines~579--740)]
+We split on whether $M$ is nonempty. If $M$ is empty, \code{isEmptyElim} provides a vacuous witness $f : M \to \R^2$ immediately (lines~739--740). Assume henceforth that $M$ is nonempty.
+
+\paragraph{Step 1: Metrizability, normality, and countable bump covering.}
+Every Hausdorff, second-countable manifold $M$ modelled on $\R^n$ is locally compact (\code{ChartedSpace.locallyCompactSpace}), metrizable (\code{Manifold.metrizableSpace}), and hence normal (\code{NormalSpace}). Applying Mathlib's bump-covering existence theorem (\code{SmoothBumpCovering.exists_isSubordinate}) on $\mathrm{univ} \subseteq M$ produces an index type $\iota$ and a locally finite family of smooth bump functions $\mathrm{fs} : \iota \to \mathrm{SmoothBumpFunction}$ covering $M$ such that every $x \in M$ has some $i \in \iota$ with $\mathrm{fs}_i = 1$ on a neighborhood of $x$. Because each $\mathrm{fs}_i$ has nonempty support and the family is locally finite in the second-countable space $M$, $\iota$ is countable (\code{LocallyFinite.countable_univ}), yielding an injection $\mathrm{idx} : \iota \hookrightarrow \N$ and a partial inverse $\mathrm{step} : \N \to \mathrm{Option}\;\iota$ satisfying $\mathrm{step}(\mathrm{idx}(i)) = \mathrm{some}\;i$.
+
+\paragraph{Step 2: Topological shrinking to compact plateaus.}
+Define the open sets $U_i := \intr\{x \in M \mid \mathrm{fs}_i(x) = 1\}$. By local finiteness of $\mathrm{fs}$, $\{U_i\}_{i \in \iota}$ is a point-finite open cover of $M$. Since $M$ is normal, the shrinking lemma (\code{exists_subset_iUnion_closed_subset}) produces closed sets $K_i \subseteq U_i$ still covering $M$: $\bigcup_{i \in \iota} K_i = M$. Because $K_i \subseteq U_i \subseteq \tsupp(\mathrm{fs}_i)$ and $\tsupp(\mathrm{fs}_i)$ is compact, every $K_i$ is compact. Index them along $\N$ by setting $K_{\mathrm{seq}}(k) := K_i$ when $\mathrm{step}(k) = \mathrm{some}\;i$ and $K_{\mathrm{seq}}(k) := \emptyset$ when $\mathrm{step}(k) = \mathrm{none}$.
+
+\paragraph{Step 3: Inductive sequence of compact-support perturbations.}
+Define a one-step transition \code{nextH} taking $k \in \N$ and $\mathrm{st} : \code{IndState}\;K_{\mathrm{seq}}\;k$ to a smooth perturbation $h_k \in C^\infty(M, \R^2)$:
+\begin{itemize}
+  \item If $\mathrm{step}(k) = \mathrm{none}$, set $h_k := 0$ (preserving nonvanishing differentials on all $K_{\mathrm{seq}}(j)$ for $j < k$, while $K_{\mathrm{seq}}(k) = \emptyset$).
+  \item If $\mathrm{step}(k) = \mathrm{some}\;i$, form the compact union $P_k := \bigcup_{j < k} K_{\mathrm{seq}}(j)$ and apply Lemma~\ref{lem:step-perturb} (\code{step_perturb}) to $(\mathrm{st}.f,\, P_k,\, \mathrm{fs}_i,\, K_i)$ to obtain $h_k \in C^\infty(M, \R^2)$ with $\supp(h_k) \subseteq \supp(\mathrm{fs}_i)$ and $d(\mathrm{st}.f + h_k)_x \neq 0$ for all $x \in P_k \cup K_i = \bigcup_{j < k+1} K_{\mathrm{seq}}(j)$.
+\end{itemize}
+Recursing via \code{Nat.rec} from the zero map $\mathrm{seq}(0).f \equiv 0$ defines $\mathrm{seq}(k)$ and $h_k$ for all $k \in \N$, with $\mathrm{seq}(N).f(x) = \sum_{k=0}^{N-1} h_k(x)$ (\code{hseq_sum}).
+
+\paragraph{Step 4: Locally finite summation and stabilization.}
+Define the global map by the finitary sum (\code{finsum}):
+\begin{equation}
+  \label{eq:f-final}
+  f_{\mathrm{final}}(x) := \sum^{\mathrm{f}}_{k \in \N} h_k(x).
+\end{equation}
+Fix any $x \in M$ and any threshold $N_0 \in \N$. By local finiteness of $\mathrm{fs}$, there exists a neighborhood $W \in \mathcal{N}(x)$ such that the set of indices $I_W := \{i \in \iota \mid \supp(\mathrm{fs}_i) \cap W \neq \emptyset\}$ is finite. Hence $\mathrm{idx}(I_W) \subset \N$ is finite and bounded above by some $B \in \N$. Setting $N := \max(N_0, B + 1)$, for every $z \in W$ and every $k \ge N$ we have $h_k(z) = 0$ (either $\mathrm{step}(k) = \mathrm{none}$ or $\mathrm{step}(k) = \mathrm{some}\;i$ with $k = \mathrm{idx}(i) > B$, so $i \notin I_W$ and $z \notin \supp(\mathrm{fs}_i) \supseteq \supp(h_k)$). Therefore
+\[
+  f_{\mathrm{final}}(z) = \sum_{k=0}^{N-1} h_k(z) = \mathrm{seq}(N).f(z) \qquad \forall z \in W
+\]
+(\code{hloc_ev}, lines~694--727). From this local stabilization both conclusions follow immediately:
+\begin{enumerate}
+  \item \textbf{Smoothness:} Taking $N_0 = 0$ gives $f_{\mathrm{final}} = \mathrm{seq}(N).f$ on a neighborhood of $x$, so $f_{\mathrm{final}}$ is $C^\infty$ at $x$.
+  \item \textbf{Nowhere-vanishing differential:} Since $\bigcup_{i \in \iota} K_i = M$, choose $i \in \iota$ with $x \in K_i = K_{\mathrm{seq}}(\mathrm{idx}(i))$. Taking $N_0 = \mathrm{idx}(i) + 1$ yields $N \ge \mathrm{idx}(i) + 1$ with $f_{\mathrm{final}} = \mathrm{seq}(N).f$ near $x$, whence
+  \[
+    df_{\mathrm{final}, x} = d\bigl(\mathrm{seq}(N).f\bigr)_x \neq 0
+  \]
+  by \code{Filter.EventuallyEq.mfderiv_eq} and the inductive invariant \code{IndState.hP}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\small,
+  stage/.style={draw=blue!55!black, fill=blue!5, rounded corners=3pt, thick, align=center, inner sep=6pt, minimum width=2.7cm, minimum height=1.15cm},
+  final/.style={draw=teal!65!black, fill=teal!8, rounded corners=3pt, very thick, align=center, inner sep=6pt, minimum width=3.1cm, minimum height=1.15cm}
+]
+  % Top row: single bump-chart geometry
+  \begin{scope}[shift={(0, 2.75)}]
+    \node[font=\bfseries\small, anchor=west] at (0, 2.08) {(a) Single-chart perturbation geometry (\code{step_perturb}):};
+
+    % Previously cleared compact P_k (x = -0.65 .. 5.5)
+    \draw[fill=green!10, draw=green!50!black, thick, rounded corners=10pt] (-0.65, 0.0) rectangle (5.5, 1.55);
+    \node[green!45!black, font=\scriptsize\bfseries, align=center] at (2.10, 1.08) {Previously cleared $P_k = \bigcup_{j<k} K_{\mathrm{seq}}(j)$};
+    \node[green!45!black, font=\scriptsize, align=center] at (2.10, 0.48) {$df_k \neq 0$ kept: $\|A\|_\op < \frac{m_k}{B_k+1}$};
+
+    % Bump support supp(b_i) overlapping right edge of P_k (x = 4.65 .. 10.95)
+    \draw[fill=orange!12, fill opacity=0.60, draw=orange!75!black, thick, dashed] (7.80, 0.78) ellipse (3.15 and 1.02);
+    \node[orange!70!black, font=\scriptsize\bfseries] at (9.85, 1.62) {$\operatorname{supp}(b_i)$};
+
+    % Plateau K_i cleanly to the right of P_k (x = 6.15 .. 10.05)
+    \draw[fill=blue!15, draw=blue!70!black, thick] (8.10, 0.78) ellipse (1.95 and 0.64);
+    \node[blue!70!black, font=\scriptsize\bfseries, align=center] at (8.10, 0.80) {$K_i \subset \operatorname{int}\{b_i = 1\}$\\[2pt]$D(f_k+h_k) = g + A \neq 0$};
+
+    % Callout for overlap region S = tsupport(b_i) \cap P_k placed cleanly below
+    \node[draw=red!65!black, fill=red!7, rounded corners=2pt, font=\scriptsize\bfseries, inner sep=3pt] (sbox) at (5.08, -0.58)
+      {Overlap $S = \operatorname{tsupport}(b_i) \cap P_k$};
+    \draw[->, thick, red!65!black] (sbox.north) -- (5.08, 0.42);
+
+    % Formula callout cleanly to the right
+    \draw[->, thick, black!65] (11.12, 0.78) -- (11.85, 0.78);
+    \node[draw=black!50, fill=gray!6, rounded corners=3pt, font=\scriptsize, align=left, inner sep=6pt, anchor=west] at (11.95, 0.78) {
+      $h_k(x) = b_i(x)\cdot A_k(\varphi_i(x))$\\[3pt]
+      $\operatorname{supp}(h_k) \subseteq \operatorname{supp}(b_i)$\\[3pt]
+      $f_{k+1} = f_k + h_k$
+    };
+  \end{scope}
+
+  % Bottom row: global inductive pipeline with clean spacing
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\bfseries\small, anchor=west] at (0, 1.35) {(b) Global locally finite assembly (\code{OMA.solution}):};
+    \node[stage] (s0) at (1.45, 0.35) {$f_0 \equiv 0$\\{\scriptsize $P_0 = \emptyset$}};
+    \node[stage, right=1.15cm of s0] (s1) {$f_1 = f_0 + h_0$\\{\scriptsize $df_1 \neq 0$ on $K_{\mathrm{seq}}(0)$}};
+    \node[stage, right=1.35cm of s1] (sk) {$f_N = \sum_{k<N} h_k$\\{\scriptsize $df_N \neq 0$ on $\bigcup_{j<N} K_{\mathrm{seq}}(j)$}};
+    \node[final, right=1.35cm of sk] (sf) {$f_{\mathrm{final}} = \sum^{\mathrm{f}}_k h_k$\\{\scriptsize $f_{\mathrm{final}} =_W f_N$ locally}};
+
+    \draw[->, thick, blue!60!black] (s0.east) -- (s1.west) node[midway, above=2pt, font=\scriptsize] {$+h_0$};
+    \draw[->, thick, blue!60!black, dashed] (s1.east) -- (sk.west) node[midway, above=2pt, font=\scriptsize] {\code{Nat.rec}};
+    \draw[->, very thick, teal!65!black] (sk.east) -- (sf.west) node[midway, above=2pt, font=\scriptsize] {\code{hloc_ev}};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Two-level global architecture of \code{mo-423475.lean}. (a)~In \code{step_perturb}, adding $h_k(x) = b_i(x) \cdot A_k(\varphi_i(x))$ leaves $f_k$ untouched outside $\supp(b_i)$, preserves $df_k \neq 0$ across the overlap $S = \tsupp(b_i) \cap P_k$ via the explicit stability margin $\varepsilon_k = m_k / (B_k + 1)$, and clears all critical points on the compact plateau $K_i \subset \intr\{b_i = 1\}$. (b)~Because the smooth bump covering is locally finite, the global \code{finsum} $f_{\mathrm{final}}$ coincides with a finite partial sum $f_N$ on a neighborhood $W$ of every point $x \in M$, transmitting both smoothness and $df_{\mathrm{final}, x} \neq 0$ globally.}
+\label{fig:global-arch}
+\end{figure}
+
+Figure~\ref{fig:global-arch} illustrates the interaction between the single-chart overlap control in \code{step_perturb} and the locally finite stabilization \code{hloc_ev} in \code{OMA.solution}.
+
+\section{Lean~4 Formalization Architecture and Traceability}
+\label{sec:lean}
+
+The formal proof \code{lean/mo-423475.lean} compiles cleanly under Lean~\code{v4.33.1} with pinned Mathlib commit \code{0df444a360eaa60ab8c11dca51a86af692955474}. It comprises $740$ lines ($38{,}846$ bytes, SHA-256 \code{538bb2167951948d45d11c9c9d47f994f3817e79a9847b9770d306bf61637154}) containing $7$ theorems/lemmas, $2$ definitions/structures, and $0$ typeclass instances, verifying \code{OMA.S_mo_423475.main} ($30$ lines, $1{,}218$ bytes, SHA-256 \code{a12efe5511e8ee08a5eebb06fef162351f0d9bef670f9394e8ace138dde8ab63}). Static hygiene inspection and the upstream verification harness confirm zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{@[extern]}, \code{implemented_by}, or \code{partial}, and kernel axiom footprint strictly restricted to Lean's three standard axioms \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}.
+
+Table~\ref{tab:traceability} provides a complete \code{leanblueprint}-style traceability map linking every mathematical step in Sections~\ref{sec:statement}--\ref{sec:global} to its exact Lean~4 declaration and line number in \code{lean/mo-423475.lean}.
+
+\begin{table}[t]
+\centering
+\caption{Complete Lean~4 declaration traceability map for \code{lean/mo-423475.lean} ($740$ lines, $38{,}846$ bytes).}
+\label{tab:traceability}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rll>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+\textbf{Line} & \textbf{Kind} & \textbf{Lean~4 Declaration} & \textbf{Mathematical Role in Proof} \\
+\midrule
+11  & \code{lemma}     & \tcode{euclidean_norm_le_card_mul_of_forall_abs_le} & Coordinate-to-$\ell^2$ bound $\|u\|_2 \le m B$ \\
+30  & \code{def}       & \tcode{matToCLM}                                   & Matrix array $v : \mathrm{Fin}\;2 \times \mathrm{Fin}\;n \to \R \mapsto A_v \in \cL(\R^n, \R^2)$ \\
+42  & \code{lemma}     & \tcode{matToCLM_apply_single}                      & Basis recovery $(A_v e_j)_i = v(i,j)$ \\
+52  & \code{lemma}     & \tcode{matToCLM_norm_le}                           & Operator norm bound $\|A_v\|_\op \le 2n\delta$ (Eq.~\eqref{eq:opnorm-bound}) \\
+72  & \code{lemma}     & \tcode{exists_small_avoid_lipschitz_closedBall}    & Sard-free pigeonhole avoidance $K^n < M^{2n}$ (Thm.~\ref{thm:pigeonhole}) \\
+271 & \code{lemma}     & \tcode{mfderiv_ne_zero_iff_fderiv_comp_symm}       & Chart equivalence $df_x \neq 0 \iff D_{\varphi(x)}(f\circ\varphi^{-1}) \neq 0$ (Lem.~\ref{lem:chart-equiv}) \\
+319 & \code{lemma}     & \tcode{step_perturb}                               & Single-chart bump perturbation on $P \cup K$ (Lem.~\ref{lem:step-perturb}) \\
+570 & \code{structure} & \tcode{IndState}                                   & Inductive invariant: $f \in C^\infty$ with $df \neq 0$ on $\bigcup_{j<k} K_{\mathrm{seq}}(j)$ \\
+579 & \code{theorem}   & \tcode{OMA.solution}                               & Main theorem via \code{SmoothBumpCovering}, shrinking, \code{Nat.rec}, \code{finsum} (Thm.~\ref{thm:main}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Independent Verification, Concrete Manifold Experiments, and Prior-Art Audit}
+\label{sec:verify}
+
+To guard against specification drift and to validate the quantitative behavior of the algorithm on concrete manifolds, we implemented a standalone pure standard-library Python~3 verifier (\code{scripts/01_verify_artifact.py}, sharing zero code with Lean~4). Running in $3.85\text{ s}$ total, it executes three independent verification suites recorded in \code{reports/verification_report.json}.
+
+\subsection{Exact Rational/Integer Verification of the Pigeonhole Inequalities}
+
+Using exact arbitrary-precision arithmetic (\code{fractions.Fraction} and Python \code{int}), the verifier tests $7$ parameter configurations $(n, r, L, \varepsilon)$ across dimensions $n \in \{1, 2, 3, 4, 5\}$. For every configuration it confirms: (i) the exact operator-norm inequality $2n\delta < \varepsilon$, (ii) the cell oscillation bound $L'(2R/K) < \delta / M$, (iii) the strict cardinality gap $K^n = (CM)^n < M^{2n}$, and (iv) the failure $K^n > M^n$ when the target dimension is reduced to $d = 1$. Table~\ref{tab:pigeonhole} displays all $7$ verified parameter sets.
+
+\begin{table}[t]
+\centering
+\caption{Exact rational/integer verification of \code{exists_small_avoid_lipschitz_closedBall} across $7$ configurations ($n = 1,\dots,5$). Every row satisfies $2n\delta < \varepsilon$, $2L'R/K < \delta/M$, $K^n < M^{2n}$ (codomain $\R^2$), and $K^n > M^n$ (obstruction for codomain $\R^1$).}
+\label{tab:pigeonhole}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & $r$ & $L$ & $\varepsilon$ & $\delta$ & $L'$ & $C$ & $M$ & $K = CM$ & $M^{2n}/K^n = (M/C)^n$ \\
+\midrule
+1 & $1$   & $2$   & $1/2$  & $1/6$  & $3$   & $73$    & $74$    & $5{,}402$     & $1.013699$ \\
+1 & $3/2$ & $5$   & $1/10$ & $1/30$ & $6$   & $901$   & $902$   & $812{,}702$   & $1.001110$ \\
+2 & $1$   & $3$   & $1/4$  & $1/20$ & $7$   & $561$   & $562$   & $315{,}282$   & $1.003568$ \\
+2 & $2$   & $4$   & $1/5$  & $1/25$ & $9$   & $1{,}351$ & $1{,}352$ & $1{,}826{,}552$ & $1.001481$ \\
+3 & $1$   & $2$   & $1/2$  & $1/14$ & $7$   & $393$   & $394$   & $154{,}842$   & $1.007653$ \\
+4 & $1/2$ & $1$   & $1$    & $1/9$  & $5$   & $136$   & $137$   & $18{,}632$    & $1.029738$ \\
+5 & $1/4$ & $1/2$ & $1$    & $1/11$ & $7/2$ & $98$    & $99$    & $9{,}702$     & $1.052072$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explicit Execution of \texorpdfstring{\code{step_perturb}}{step\_perturb} on Concrete Manifolds}
+
+Second, the verifier executes the exact smooth-bump chart-gluing algorithm~\eqref{eq:eps-margin}--\eqref{eq:h-def} using the classical $C^\infty$ radial bump $\beta(u) = \psi(1-u)/(\psi(1-u)+\psi(u))$ with $\psi(s) = e^{-1/s}$ ($s > 0$) and exact analytic Jacobians on four representative manifolds spanning compact, non-parallelizable, higher-genus-product, and non-compact locally finite regimes:
+\begin{enumerate}
+  \item \textbf{Circle $S^1$ ($n = 1$, compact, $2$ angular charts):} Charts centered at $\theta = 0, \pi$ with $r_{\mathrm{in}} = 1.9$, $r_{\mathrm{out}} = 2.6$, and compact plateaus $K_0, K_1$ of half-width $1.8$, evaluated at $2{,}000$ uniformly spaced points.
+  \item \textbf{2-Sphere $S^2$ ($n = 2$, compact, non-parallelizable, $2$ stereographic charts):} South-pole and north-pole stereographic charts $\varphi_0(x,y,z) = (x/(1-z), y/(1-z))$ and $\varphi_1(x,y,z) = (x/(1+z), y/(1+z))$ with $r_{\mathrm{in}} = 1.35$, $r_{\mathrm{out}} = 2.0$, and overlapping caps $K_0 = \{z \le 0.25\}$, $K_1 = \{z \ge -0.25\}$, evaluated on $2{,}500$ Fibonacci-lattice points using exact orthonormal tangent bases of $T_p S^2$. Notice that the smallest second singular value hits $0$ (rank~$1$ points exist, as necessitated by topology), while the operator norm remains strictly positive ($\min \|df_p\|_\op = 7.27 \times 10^{-4}$)!
+  \item \textbf{2-Torus $T^2 = S^1 \times S^1$ ($n = 2$, compact, $4$ charts):} Four overlapping charts centered at $\{0, \pi\}^2$ with $r_{\mathrm{in}} = 2.32$, $r_{\mathrm{out}} = 3.12$, and compact squares $[-1.62, 1.62]^2$, evaluated on a $64 \times 64 = 4{,}096$-point grid.
+  \item \textbf{Euclidean Slab in $\R^3$ ($n = 3$, non-compact, $8$ locally finite charts):} Eight overlapping balls centered at $(-3.5 + k, 0, 0)$ ($k = 0,\dots,7$) covering $[-4, 4] \times [-1, 1]^2$ with $r_{\mathrm{in}} = 1.55$, $r_{\mathrm{out}} = 2.25$, demonstrating genuine local finiteness (at most $5$ of the $8$ chart supports overlap at any point) across $1{,}617$ ($33 \times 7 \times 7$) grid points.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\caption{Quantitative results of executing the exact \code{step_perturb} bump-chart gluing algorithm across $4$ manifolds ($16$ charts, $10{,}213$ evaluated points; all strictly nowhere-vanishing).}
+\label{tab:manifolds}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lccccccr@{}}
+\toprule
+\textbf{Manifold} & $\dim$ & \textbf{Compact} & \textbf{Charts} & \textbf{Samples} & \textbf{Final $\varepsilon$} & $\min_x \|df_x\|_\op$ & $\max_x \|df_x\|_\op$ \\
+\midrule
+$S^1$                             & $1$ & Yes & $2$ & $2{,}000$ & $2.90 \times 10^{-2}$ & $6.32 \times 10^{-3}$ & $1.5003$ \\
+$S^2$ (stereographic)             & $2$ & Yes & $2$ & $2{,}500$ & $7.26 \times 10^{-3}$ & $7.27 \times 10^{-4}$ & $2.1345$ \\
+$T^2 = S^1 \times S^1$            & $2$ & Yes & $4$ & $4{,}096$ & $1.31 \times 10^{-5}$ & $2.62 \times 10^{-6}$ & $1.3293$ \\
+$\R^3$ slab ($[-4,4]\times[-1,1]^2$) & $3$ & No  & $8$ & $1{,}617$ & $4.47 \times 10^{-8}$ & $8.53 \times 10^{-8}$ & $0.6332$ \\
+\midrule
+\textbf{Total}                    & $1\text{--}3$ & --- & \textbf{16} & \textbf{10,213} & $> 0$ & \textbf{All $> 0$} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:manifolds} summarizes the quantitative outcomes. Notice an illuminating numerical phenomenon revealed by our experiments: because each inductive step multiplies the permitted perturbation radius by $\varepsilon_k / m_k = 1 / (B_k + 1)$ (with $B_k \in [5.89, 7.48]$ depending on bump-annulus sharpness), the guaranteed minimum differential norm decays geometrically along chains of mutually overlapping charts—yet remains strictly bounded away from zero on every compact subset, exactly as certified in Lean~4.
+
+\subsection{Primary-Source Prior-Art Audit and Methodology Transparency}
+
+In Stage~2 (\code{scripts/02_prior_art_audit.py}, output saved in \code{reports/prior_art_report.json}), we queried five primary sources directly on December~3, 2026:
+\begin{itemize}
+  \item \textbf{Upstream Git tree} (\code{lefttosolve2/open-math-agents}, commit \tcode{29f946d4efca}): \code{statements/mo-423475.lean} is present; \code{proofs/mo-423475.lean} is absent (full SHA recorded in \code{reports/prior_art_report.json}).
+  \item \textbf{Live pending queue} (\code{lefttosolve.com/api/pending}, as of \code{2026-12-03T05:09:19Z}): zero competing pending pull requests for \code{proofs/mo-423475.lean}.
+  \item \textbf{Zenodo, arXiv, and OpenAlex APIs:} zero prior Lean~4 formalizations or preprints resolving \code{mo-423475}.
+\end{itemize}
+
+\paragraph{Attribution and AI-Tooling Disclosure.}
+We explicitly credit MathOverflow user \code{pureorapplied} for posing Question~423475~\cite{mo423475}, Igor Belegradek for pointing out the open-manifold case via Hirsch~\cite{hirsch1961imbedding}, Moishe Kohan for recording the cross-post, and Sudharsan Rajendiran for formalizing the Lean~4 statement \code{OMA.S_mo_423475.main}. The Lean~4 proof \code{mo-423475.lean}, independent Python verification suite, and manuscript preparation were developed using AI-assisted proof synthesis and human-in-the-loop mathematical verification; every mathematical claim in the main theorem rests solely on the Lean~4 kernel check under standard axioms.
+
+\section{Conclusion and Future Directions}
+\label{sec:conclusion}
+
+We have established and formally verified in Lean~4 (\code{OMA.solution}) that every smooth, Hausdorff, second-countable manifold of positive dimension $n \ge 1$ admits a smooth map to $\R^2$ whose differential vanishes nowhere. By replacing Sard's theorem and Thom's jet transversality theorem with the finitary covering-number inequality $K^n = (CM)^n < M^{2n}$ inside \code{exists_small_avoid_lipschitz_closedBall}, our proof attains complete logical self-containment in $740$ lines of Lean~4 + Mathlib using only basic manifold calculus, convex mean value estimates, and smooth bump coverings.
+
+Two natural directions remain open for future formalization:
+\begin{enumerate}
+  \item \textbf{Higher-rank avoidance thresholds:} The same finitary pigeonhole template extends immediately to maps $f : M^n \to \R^q$ avoiding any $k$-dimensional algebraic/Lipschitz stratum in $\cL(\R^n, \R^q)$ whenever $n < \operatorname{codim}(\Sigma)$. In particular, formalizing the rank-drop stratification $\{A \in \cL(\R^n, \R^q) \mid \operatorname{rank}(A) \le r\}$ (of codimension $(n - r)(q - r)$) via Lipschitz charts on matrix strata would give a completely Sard-free Lean~4 proof of the weak Whitney immersion theorem ($q = 2n$) and higher-rank generalizations.
+  \item \textbf{Open-manifold submersions to $\R^1$:} Complementing Theorem~\ref{thm:main} on the non-compact side, formalizing Hirsch's open-manifold submersion theorem~\cite{hirsch1961imbedding} (or Phillips' submersion $h$-principle) in Mathlib would sharply characterize the exact boundary between $\R^1$ and $\R^2$ targets.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

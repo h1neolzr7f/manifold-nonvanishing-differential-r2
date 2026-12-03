@@ -1,0 +1,131 @@
+{
+  "paper_review_checks": [
+    {
+      "check": "Claim-Evidence: Proof SHA-256 digest (538bb2167951948d45d11c9c9d47f994f3817e79a9847b9770d306bf61637154)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Statement SHA-256 digest (a12efe5511e8ee08a5eebb06fef162351f0d9bef670f9394e8ace138dde8ab63)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean lines (740)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean bytes (38{,}846)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Statement lines (30)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Statement bytes (1{,}218)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Theorem/lemma count (7)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Definition/structure count (2)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Instance count (0)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Pigeonhole configs verified (7)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Manifolds tested (4)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Total charts glued (16)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Total grid points checked (10{,}213)",
+      "pass": true
+    },
+    {
+      "check": "Lean declaration traceability (9 declarations in .lean & main.tex)",
+      "pass": true,
+      "missing_lean": [],
+      "missing_tex": []
+    },
+    {
+      "check": "Zero spaces inside \\code{} / \\tcode{} macros",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "Attribution & scope honesty: credits pureorapplied, Belegradek, Kohan, Rajendiran, and notes codomain/rank scope",
+      "pass": true
+    },
+    {
+      "check": "Locked 8-author ORCID roster present in main.tex (including zorda)",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "check": "LaTeX zero severe Overfull hbox (>10pt)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero Undefined refs/citations",
+      "pass": true,
+      "hits": []
+    }
+  ],
+  "zenodo_readiness_audit": {
+    "score": 100.0,
+    "badge": "READY",
+    "dimensions": {
+      "metadata_40pct": {
+        "score": 100.0,
+        "checks": {
+          ".zenodo.json exists": true,
+          ".zenodo.json valid schema": true,
+          "CITATION.cff exists": true,
+          "LICENSE exists": true,
+          "README.md exists": true
+        }
+      },
+      "structure_25pct": {
+        "score": 100.0,
+        "checks": {
+          "README entry point clear": true,
+          "Ordered scripts/ present": true,
+          "Separated lean/ & paper/ & reports/": true,
+          "No junk files": true,
+          ".gitignore present": true
+        }
+      },
+      "reproducibility_20pct": {
+        "score": 100.0,
+        "checks": {
+          "lean-toolchain pinned": true,
+          "lakefile.toml present": true,
+          "No hardcoded absolute paths": true,
+          "Makefile / workflow present": true
+        },
+        "abs_path_files": []
+      },
+      "content_15pct": {
+        "score": 100.0,
+        "checks": {
+          "Repo size < 100MB": true,
+          "Zero secrets/tokens detected": true
+        },
+        "secret_hits": [],
+        "total_bytes": 5044537
+      }
+    }
+  }
+}

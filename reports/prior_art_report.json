@@ -1,0 +1,225 @@
+{
+  "generated_at_utc": "2026-12-03T06:59:57Z",
+  "problem_id": "mo-423475",
+  "lefttosolve_primary_audit": {
+    "upstream_commit_checked": "29f946d4efcaf4e1e9ed52160fa9005c7bcde8b3",
+    "statement_exists_on_main": true,
+    "proof_merged_on_main": false,
+    "competing_pending_prs": {},
+    "pending_as_of": "2026-12-03T05:09:19.345Z"
+  },
+  "zenodo_records": [
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.1016/s0140-6736(01)58569-4",
+      "title": "Cavernous Angeioma in the Wall of the Left Auricle.",
+      "publication_date": "1915-11-01",
+      "creators": [
+        "Manifold, R. F."
+      ]
+    },
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.5281/zenodo.3525570",
+      "title": "OPPO NMT System for IWSLT 2019",
+      "publication_date": "2019-11-02",
+      "creators": [
+        "Li, Xiaopu",
+        "Xue, Zhengshan",
+        "Hao, Jie"
+      ]
+    },
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.2307/1776445",
+      "title": "The Problem of the Upper Yang-Tze Provinces and Their Communications",
+      "publication_date": "1905-06-01",
+      "creators": [
+        "Manifold, C. C."
+      ]
+    },
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.1016/s0140-6736(00)32341-8",
+      "title": "Report of a Case of Bifurcated Epiglottis.",
+      "publication_date": "1851-01-01",
+      "creators": [
+        "Manifold, W. Hargraves"
+      ]
+    },
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.2307/1774988",
+      "title": "Recent Exploration and Economic Development in Central and Western China",
+      "publication_date": "1904-03-01",
+      "creators": [
+        "Manifold, C. C."
+      ]
+    },
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.5281/zenodo.11077372",
+      "title": "SoK EVM Gas Pricing Methods, Mechanics and Transaction Pricing Services",
+      "publication_date": "2024-04-27",
+      "creators": [
+        "Bacha, Sam"
+      ]
+    },
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.2307/1775701",
+      "title": "Journeys in Mongolia: Discussion",
+      "publication_date": "1903-11-01",
+      "creators": [
+        "Manifold, Colonel",
+        "Morgan, Delmar"
+      ]
+    },
+    {
+      "query": "\"nowhere-vanishing differential\" \"manifold\"",
+      "doi": "10.5281/zenodo.4396327",
+      "title": "B-Manifold/pytorch_fnet_UwUnet: v1.0.0",
+      "publication_date": "2020-12-28",
+      "creators": [
+        "B-Manifold"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.3390/coatings9020085",
+      "title": "Design of Highly Active Electrodes for Hydrogen Evolution Reaction Based on Mo-Rich Alloys Electrodeposited from Ammonium Acetate Bath",
+      "publication_date": "2019-01-30",
+      "creators": [
+        "Vernickaite Edita",
+        "Bersirova Oksana",
+        "Cesiulis Henrikas",
+        "Tsyntsaru Natalia"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.5281/zenodo.13986574",
+      "title": "FrancescSerratosa/MO-NanoDatabase: MO-NanoDatabase",
+      "publication_date": "2024-10-24",
+      "creators": [
+        "Serratosa, Francesc",
+        "Segura Alabart, Natàlia"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.1002/ardp.18691880327",
+      "title": "Wa-mo, Bamboo muchroom, Than-mo",
+      "publication_date": "1869-01-01",
+      "creators": [
+        "Köhler,"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.5281/zenodo.17064950",
+      "title": "Wandecairang/2025-Mo-RAC: Data Mo RAC",
+      "publication_date": "2025-09-05",
+      "creators": [
+        "Wandecairang",
+        "Michael Short"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.5281/zenodo.24539587",
+      "title": "MO-ERNAO",
+      "publication_date": "2026-11-25",
+      "creators": [
+        "Sanjalawe, Yousef"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.5281/zenodo.10401296",
+      "title": "Mo-BiVo4",
+      "publication_date": "2023-12-18",
+      "creators": [
+        "Beranek, Radim",
+        "Streb, Carsten"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.5281/zenodo.24756832",
+      "title": "MO-ERNAO",
+      "publication_date": "2026-12-02",
+      "creators": [
+        "Sanjalawe, Yousef"
+      ]
+    },
+    {
+      "query": "mo-423475",
+      "doi": "10.5281/zenodo.3756201",
+      "title": "Anomalous datasets for 6UG0 and 6VXT",
+      "publication_date": "2020-04-17",
+      "creators": [
+        "Kang, Wonchull",
+        "Lee, Chi Chung",
+        "Jasniewski, Andrew J",
+        "Ribbe, Markus W"
+      ]
+    }
+  ],
+  "arxiv_preprints": [],
+  "openalex_works": [
+    {
+      "title": "Differential Geometry of Projective Limits of Manifolds",
+      "year": 2016,
+      "doi": null,
+      "authors": [
+        "Matthew Gregory Krupa"
+      ]
+    },
+    {
+      "title": "Curvature, singularities and projections of smooth maps",
+      "year": 1971,
+      "doi": null,
+      "authors": [
+        "Michael Smith"
+      ]
+    },
+    {
+      "title": "Holomorphic disks and topological invariants for closed three-manifolds",
+      "year": 2004,
+      "doi": "https://doi.org/10.4007/annals.2004.159.1027",
+      "authors": [
+        "Peter Ozsváth",
+        "Zoltán Szabó"
+      ]
+    },
+    {
+      "title": "Joint Continuity of Division of Smooth Functions. I: Uniform Lojasiewicz Estimates",
+      "year": 1985,
+      "doi": "https://doi.org/10.1090/s0002-9947-1985-0808738-5",
+      "authors": [
+        "Mark Alan Mostow",
+        "Steven Shnider"
+      ]
+    },
+    {
+      "title": "Characterizations of Projective Space and Applications to Complex Symplectic Manifolds",
+      "year": 2018,
+      "doi": "https://doi.org/10.2969/aspm/03510001",
+      "authors": [
+        "Koji Cho",
+        "Yoichi Miyaoka",
+        "Nicholas I. Shepherd-Barron"
+      ]
+    },
+    {
+      "title": "On the Focal Locus of Submanifolds of a Finsler Manifold",
+      "year": 2026,
+      "doi": "https://doi.org/10.1007/s12220-026-02343-x",
+      "authors": [
+        "Aritra Bhowmick",
+        "Sachchidanand Prasad"
+      ]
+    }
+  ]
+}

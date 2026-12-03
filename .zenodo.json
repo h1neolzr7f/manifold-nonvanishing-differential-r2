@@ -1,0 +1,74 @@
+{
+  "title": "Every Positive-Dimensional Smooth Manifold Admits a Map to R^2 with Nowhere-Vanishing Differential: A Sard-Free Pigeonhole Proof in Lean 4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-03",
+  "creators": [
+    {
+      "name": "litangking",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-8721-354X"
+    },
+    {
+      "name": "bian, yv",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-6149-1264"
+    },
+    {
+      "name": "bei, hanhai",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-3372-995X"
+    },
+    {
+      "name": "freeman",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-0913-7297"
+    },
+    {
+      "name": "12gg",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-2046-7703"
+    },
+    {
+      "name": "SANG, YAN",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-8935-8572"
+    },
+    {
+      "name": "JKLORI",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-8860-3972"
+    },
+    {
+      "name": "zorda",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-7762-847X"
+    }
+  ],
+  "description": "<p>We present a completely self-contained, formally verified proof in Lean 4 that every smooth (C^infty) Hausdorff, second-countable manifold M without boundary of dimension n >= 1 admits a smooth map f : M -> R^2 whose differential df_x is nonzero at every point x in M (MathOverflow Question 423475, formalized as OMA.S_mo_423475.main by Sudharsan Rajendiran).</p><p><strong>Proof Method:</strong> Rather than invoking Sard's theorem, Lebesgue measure, Hausdorff dimension, Morse theory, triangulations, or Thom's jet transversality theorem, our formalization resolves the local obstruction by a purely finitary quantitative pigeonhole lemma (exists_small_avoid_lipschitz_closedBall): for any L-Lipschitz map g : closedBall(c, r) subset R^n -> L(R^n, R^2) and any eps > 0, partitioning [-R, R]^n + c into K^n = (CM)^n subcubes while sampling M^(2n) matrices in an eps-ball yields K^n < M^(2n) whenever M = C + 1 and n >= 1, guaranteeing A with ||A||_op < eps such that g(y) + A != 0 throughout closedBall(c, r). Embedding this avoidance lemma into a single-chart smooth bump perturbation (step_perturb) and iterating via Nat.rec along a shrunk, locally finite countable smooth bump covering (SmoothBumpCovering.exists_isSubordinate), we construct f_final = finsum h_k in C^infty(M, R^2) with nowhere-vanishing manifold differential.</p><p><strong>Verification:</strong> Complete 740-line (38,846-byte) Lean 4.33.1 + Mathlib proof (OMA.solution; 7 theorems/lemmas, 2 definitions/structures, 0 instances; zero sorry, zero axiom, zero native_decide; standard axioms only), independently cross-checked in pure standard-library Python across 7 exact rational/integer pigeonhole configurations (n = 1..5) and 16 explicit smooth-bump charts glued across 4 concrete manifolds (S^1, S^2, T^2, and an 8-chart locally finite slab in R^3, totaling 10,213 evaluated points) in 3.85 s.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "smooth manifolds",
+    "nowhere-vanishing differential",
+    "Sard's theorem",
+    "pigeonhole principle",
+    "smooth bump coverings",
+    "differential topology",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/h1neolzr7f/manifold-nonvanishing-differential-r2",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mathoverflow.net/questions/423475",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Corresponding author: litangking (dinglitangking@gmail.com; GitHub: h1neolzr7f). Original question posed by pureorapplied on MathOverflow 423475 (open-manifold case noted in comments by Igor Belegradek via Hirsch 1961; MSE cross-post noted by Moishe Kohan); formalized in Lean 4 by Sudharsan Rajendiran as OMA.S_mo_423475.main in lefttosolve2/open-math-agents. Proof SHA-256: 538bb2167951948d45d11c9c9d47f994f3817e79a9847b9770d306bf61637154."
+}
